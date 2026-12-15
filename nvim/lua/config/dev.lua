@@ -1,5 +1,8 @@
 -- from TJ DeVries Advent of Neovim - Everything You Need to Start Writing Lua
 
+-- local plugins in development (dev/ isn't a runtime dir, so add each explicitly)
+vim.opt.rtp:prepend(vim.fn.stdpath("config") .. "/dev/ggit.nvim")
+
 -- source a file
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
 
