@@ -2,6 +2,9 @@
 
 -- local plugins in development (dev/ isn't a runtime dir, so add each explicitly)
 vim.opt.rtp:prepend(vim.fn.stdpath("config") .. "/dev/ggit.nvim")
+vim.keymap.set("n", "<space>ce", function()
+	require("ggit.ui").commit_explorer()
+end, { desc = "ggit: open commit explorer" })
 
 -- source a file
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
