@@ -1,4 +1,5 @@
 require("config.options")
+require("config.keymaps")
 -- plugins must load before any module that requires them
 require("config.plugins")
 require("config.lsp")
