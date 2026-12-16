@@ -1,0 +1,142 @@
+*agent-chat.txt*  Log `agent:` comments for an agent to read
+
+==============================================================================
+CONTENTS                                                 *agent-chat-contents*
+
+  1. Introduction ............................ |agent-chat-introduction|
+  2. Setup ................................... |agent-chat-setup|
+  3. Commands ................................ |agent-chat-commands|
+  4. Lua API ................................. |agent-chat-api|
+  5. Comments ................................ |agent-chat-comments|
+  6. Log format .............................. |agent-chat-log|
+
+==============================================================================
+1. INTRODUCTION                                      *agent-chat-introduction*
+
+agent-chat watches for `agent:` comments in the files you edit. When you save
+a file that has a new `agent:` comment, the plugin appends one JSON line per
+comment to a log file. An agent skill can follow that log to read your
+messages.
+
+All Neovim instances share one log, so a single agent can follow you as you
+move between projects. Each entry records which instance, project and file it
+came from.
+
+==============================================================================
+2. SETUP                                                    *agent-chat-setup*
+
+Add the plugin to 'runtimepath' and call |agent-chat.setup()|: >lua
+
+    require("agent-chat").setup({
+      enabled = true,
+    })
+<
+Without `setup()`, the commands are still defined and logging is off until
+you run |:AgentChatEnable|.
+
+                                                           *agent-chat-config*
+Options ~
+
+  enabled  (boolean, default: `false`)
+           Start logging as soon as `setup()` runs.
+
+  log_path (string, default: `stdpath("log") .. "/agent-chat.log"`)
+           File that entries are appended to. Missing parent directories are
+           created when logging is enabled. See |stdpath()|.
+
+==============================================================================
+3. COMMANDS                                              *agent-chat-commands*
+
+                                                            *:AgentChatEnable*
+:AgentChatEnable        Start logging new `agent:` comments.
+
+                                                           *:AgentChatDisable*
+:AgentChatDisable       Stop logging `agent:` comments.
+
+                                                            *:AgentChatToggle*
+:AgentChatToggle        Turn logging on or off.
+
+                                                           *:AgentChatLogPath*
+:AgentChatLogPath       Print the log file path, for pointing an agent at it.
+
+==============================================================================
+4. LUA API                                                    *agent-chat-api*
+
+                                                          *agent-chat.setup()*
+setup({opts})
+    Merge {opts} into the config (see |agent-chat-config|) and start
+    logging if `enabled` is true.
+
+                                                         *agent-chat.enable()*
+enable()
+    Start logging. Unlike |:AgentChatEnable|, this shows no message.
+
+                                                        *agent-chat.disable()*
+disable()
+    Stop logging. Shows no message.
+
+                                                         *agent-chat.toggle()*
+toggle()
+    Turn logging on or off. Shows no message.
+
+                                                          *agent-chat.config*
+config
+    The current config table. `config.enabled` reports whether logging is
+    on.
+
+==============================================================================
+5. COMMENTS                                              *agent-chat-comments*
+
+A comment is any line that contains `agent:` followed by text. The match is
+case-insensitive and must start a word, so `user_agent:` does not count.
+Everything after `agent:` on that line, with surrounding whitespace removed,
+becomes the message: >lua
+
+    local retries = 3 -- agent: should this come from config?
+<
+Logs the message "should this come from config?".
+
+Entries are written when the buffer is saved (|BufWritePost|):
+
+- Comments already in a file when it is read are not logged. Only comments
+  added after that are logged.
+- Comments are tracked by their text. Saving again does not log the same
+  comment twice. Editing a comment's text logs it as a new message.
+- Comments in buffers that were already open when logging was enabled are
+  all logged on the first save of that buffer.
+
+The match does not check that the text is inside a comment, so `agent:` in a
+string or in prose is logged too.
+
+==============================================================================
+6. LOG FORMAT                                                 *agent-chat-log*
+
+The log has one JSON object per line. Fields:
+
+  time      UTC time the entry was written, e.g. `2026-12-15T18:04:11Z`
+  message   Text after `agent:`
+  line      1-based line number of the comment
+  bufname   Absolute path of the file
+  buf       Buffer number, only meaningful within that instance
+  buftype   'buftype' of the buffer, usually empty
+  cwd       Working directory, see |getcwd()|
+  gitroot   Directory containing `.git`, left out when there is none
+  instance  Socket address of the Neovim instance, see |v:servername|
+  pid       Process ID of the Neovim instance
+
+Example (wrapped here; a single line in the file): >json
+
+    {"time":"2026-12-15T18:04:11Z","message":"should this come from config?",
+     "line":12,"bufname":"/home/me/proj/main.lua","buf":3,"buftype":"",
+     "cwd":"/home/me/proj","gitroot":"/home/me/proj",
+     "instance":"/tmp/nvim.me/abc123/nvim.4242.0","pid":4242}
+<
+An agent can reply to the instance that wrote an entry by connecting to
+`instance`, for example: >sh
+
+    nvim --server "$INSTANCE" --remote-expr 'v:servername'
+<
+`instance` and `pid` can be reused after that instance exits. Check that the
+process is still running before connecting.
+
+ vim:tw=78:ts=8:noet:ft=help:norl:

@@ -6,6 +6,8 @@ vim.keymap.set("n", "<space>ce", function()
 	require("ggit.ui").commit_explorer()
 end, { desc = "ggit: open commit explorer" })
 
+vim.opt.rtp:prepend(vim.fn.stdpath("config") .. "/dev/agent-chat.nvim")
+
 -- source a file
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
 
