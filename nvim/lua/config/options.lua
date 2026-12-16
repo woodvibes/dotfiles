@@ -4,3 +4,6 @@ vim.opt.relativenumber = true
 
 -- update time - set specifically for git gutter
 vim.opt.updatetime = 100
+
+-- open files with all folds expanded (treesitter folding is set in treesitter.lua)
+vim.opt.foldlevelstart = 99
