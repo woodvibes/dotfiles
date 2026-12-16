@@ -54,7 +54,7 @@ local function render_commit_explorer(commits)
 		row = curr_win_height,
 		col = 0,
 		width = vim.api.nvim_win_get_width(0),
-		height = curr_win_height / 2,
+		height = math.max(1, math.floor(curr_win_height / 2)),
 	})
 
 	vim.wo[win].cursorline = true
