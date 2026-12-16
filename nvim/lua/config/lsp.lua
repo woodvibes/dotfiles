@@ -6,21 +6,22 @@ vim.lsp.config("lua_ls", {
 			runtime = { version = "LuaJIT" },
 			workspace = {
 				checkThirdParty = false,
-				library = { vim.env.VIMRUNTIME },
+				library = { vim.env.VIMRUNTIME }, -- agent: what does this line mean?
 			},
 		},
 	},
 })
 
--- leave js/ts formatting to ts_ls; conform's lsp fallback would otherwise format with both
+-- js/ts is formatted by prettier via conform; if prettier isn't installed, conform's lsp
+-- fallback formats with ts_ls only (it would otherwise format with both ts_ls and eslint)
 -- ref: https://github.com/neovim/nvim-lspconfig/blob/master/lsp/eslint.lua
-vim.lsp.config("eslint", {
+vim.lsp.config("eslint", { -- agent: what does this do
 	settings = { format = false },
 })
 
 -- gofumpt formatting (used on save via conform's lsp fallback) and extra analyzers
 -- ref: https://go.dev/gopls/settings
-vim.lsp.config("gopls", {
+vim.lsp.config("gopls", { -- agent: what is QF1006?
 	settings = {
 		gopls = {
 			gofumpt = true,
