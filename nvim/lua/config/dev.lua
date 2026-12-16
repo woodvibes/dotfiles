@@ -7,6 +7,7 @@ vim.keymap.set("n", "<space>ce", function()
 end, { desc = "ggit: open commit explorer" })
 
 vim.opt.rtp:prepend(vim.fn.stdpath("config") .. "/dev/agent-chat.nvim")
+vim.keymap.set("n", "<space>ac", "<cmd>AgentChatToggle<CR>", { desc = "agent-chat: toggle logging" })
 
 -- source a file
 vim.keymap.set("n", "<space><space>x", "<cmd>source %<CR>")
